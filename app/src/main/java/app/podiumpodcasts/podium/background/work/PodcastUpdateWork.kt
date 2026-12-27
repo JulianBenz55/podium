@@ -80,7 +80,9 @@ class PodcastUpdateWork(
                         db.podcastEpisodePlayStates().initState(it.id)
                     }
 
-                    if(subscription.subscription.enableAutoDownload) newEpisodes.forEach {
+                    if(subscription.subscription.enableAutoDownload) newEpisodes
+                        .filter { it.audioUrl.isNotBlank() }
+                        .forEach {
                         try {
                             DownloadManager.downloadEpisode(
                                 context = context,

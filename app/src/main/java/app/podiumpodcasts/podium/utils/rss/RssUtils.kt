@@ -55,7 +55,7 @@ fun RssItem.toPodcastEpisode(
         imageUrl = (itunesItemData?.image ?: image ?: "").ifBlank { podcast.imageUrl },
         author = author ?: "",
         pubDate = parsePubDate(pubDate ?: ""),
-        duration = if (isYouTubeFeed) -1 else itunesItemData?.duration?.let {
+        duration = if (isYouTubeFeed) 0 else itunesItemData?.duration?.let {
             parseItunesDuration(it)
         } ?: -1,
         audioUrl = if (isYouTubeFeed) "" else audio ?: video ?: "",
