@@ -42,7 +42,9 @@ class App : Application(), SingletonImageLoader.Factory {
 
     override fun newImageLoader(context: Context): ImageLoader {
         return ImageLoader.Builder(context)
-            .logger(DebugLogger())
+            .apply {
+                if (BuildConfig.DEBUG) logger(DebugLogger())
+            }
             .crossfade(true)
             .build()
     }

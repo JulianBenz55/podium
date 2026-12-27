@@ -75,6 +75,8 @@
     <string name="common_state_played">Played</string>
     <string name="common_streaming">Streaming</string>
     <string name="common_url">URL</string>
+    <string name="common_unknown_duration">Unknown duration</string>
+    <string name="common_action_open_on_youtube">Open on YouTube</string>
     <string name="common_username">Username</string>
     <string name="common_waiting">Waiting</string>
 

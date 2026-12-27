@@ -52,6 +52,13 @@ class DiscoverSearchViewModel(
         if (lastQuery.isNotBlank()) search(lastQuery)
     }
 
+    override fun onCleared() {
+        searchJob?.cancel()
+        youtubePodcastClient.close()
+        applePodcastClient.httpClient.close()
+        super.onCleared()
+    }
+
     fun search(query: String) {
         lastQuery = query.trim()
         if (lastQuery.isBlank()) {

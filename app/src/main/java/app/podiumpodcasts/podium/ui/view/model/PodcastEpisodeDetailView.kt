@@ -341,7 +341,7 @@ fun PodcastEpisodeDetailView(
                             Spacer(Modifier.height(16.dp))
 
                             DetailsList(
-                                items = listOf(
+                                items = listOfNotNull(
                                     DetailsListItemModel(
                                         icon = Icons.Rounded.Person,
                                         label = R.string.common_author,
@@ -368,7 +368,7 @@ fun PodcastEpisodeDetailView(
                                         label = R.string.common_rss_feed,
                                         value = episode.origin
                                     ),
-                                    DetailsListItemModel(
+                                    if (episode.audioUrl.isNotBlank()) DetailsListItemModel(
                                         icon = Icons.Rounded.AudioFile,
                                         label = R.string.common_audio_file,
                                         value = episode.audioUrl,

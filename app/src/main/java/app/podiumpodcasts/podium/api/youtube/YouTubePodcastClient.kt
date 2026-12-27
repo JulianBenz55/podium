@@ -6,6 +6,7 @@ import io.ktor.client.engine.okhttp.OkHttp
 import io.ktor.client.request.header
 import io.ktor.client.request.post
 import io.ktor.client.request.setBody
+import io.ktor.client.plugins.HttpTimeout
 import io.ktor.client.statement.bodyAsText
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
@@ -19,9 +20,17 @@ import kotlinx.serialization.json.put
  * play media streams: a channel's public Atom feed is used as its discovery URL.
  */
 class YouTubePodcastClient(
-    private val httpClient: HttpClient = HttpClient(OkHttp)
+    private val httpClient: HttpClient = HttpClient(OkHttp) {
+        install(HttpTimeout) {
+            requestTimeoutMillis = 15_000
+            connectTimeoutMillis = 10_000
+            socketTimeoutMillis = 15_000
+        }
+    }
 ) {
     private val json = Json { ignoreUnknownKeys = true }
+
+    fun close() = httpClient.close()
 
     suspend fun search(
         query: String,
@@ -49,9 +58,11 @@ class YouTubePodcastClient(
             header("X-YouTube-Client-Name", "1")
             header("X-YouTube-Client-Version", CLIENT_VERSION)
             setBody(payload.toString())
-        }.bodyAsText()
-
-        val root = json.parseToJsonElement(response)
+        }
+        if (response.status.value !in 200..299) {
+            throw IllegalStateException("YouTube-Suche fehlgeschlagen (HTTP ${response.status.value}).")
+        }
+        val root = json.parseToJsonElement(response.bodyAsText())
         return root.findObjects("channelRenderer")
             .mapNotNull { wrapper ->
                 val channel = wrapper["channelRenderer"] as? JsonObject ?: return@mapNotNull null
@@ -64,7 +75,7 @@ class YouTubePodcastClient(
                     fetchUrl = "https://www.youtube.com/feeds/videos.xml?channel_id=$channelId",
                     link = "https://www.youtube.com/channel/$channelId",
                     title = title,
-                    description = "YouTube-Kanal · Videos werden derzeit nicht in Podium abgespielt.",
+                    description = "YouTube-Podcast-Kanal · Folgen werden in YouTube geöffnet.",
                     author = author,
                     imageUrl = thumbnail,
                     languageCode = country.lowercase()
@@ -90,10 +101,22 @@ class YouTubePodcastClient(
     }
 
     private fun JsonObject.thumbnailUrl(): String {
-        val thumbnails = (this["thumbnail"] as? JsonObject)
-            ?.get("thumbnails") as? JsonArray ?: return ""
-        return (thumbnails.lastOrNull() as? JsonObject)
-            ?.get("url")?.toString()?.trim('"').orEmpty()
+        val thumbnail = (this["thumbnail"] as? JsonObject)
+            ?: (this["avatar"] as? JsonObject)
+            ?: return ""
+        val thumbnails = thumbnail["thumbnails"] as? JsonArray ?: return ""
+        return thumbnails
+            .mapNotNull { it as? JsonObject }
+            .mapNotNull { item ->
+                val url = item["url"]?.toString()?.trim('"')?.takeIf(String::isNotBlank)
+                    ?: return@mapNotNull null
+                val width = item["width"]?.toString()?.toIntOrNull() ?: 0
+                val height = item["height"]?.toString()?.toIntOrNull() ?: 0
+                Triple(url, width, height)
+            }
+            .maxByOrNull { it.second * it.third }
+            ?.first
+            .orEmpty()
     }
 
     private fun JsonElement.findObjects(key: String): List<JsonObject> = buildList {
