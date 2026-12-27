@@ -5,6 +5,7 @@ import androidx.compose.ui.graphics.toArgb
 import app.podiumpodcasts.podium.api.db.AppDatabase
 import app.podiumpodcasts.podium.api.db.model.PodcastEpisodeModel
 import app.podiumpodcasts.podium.api.db.model.PodcastModel
+import app.podiumpodcasts.podium.api.model.PodcastPreviewModel
 import app.podiumpodcasts.podium.api.rss.FetchPodcastClient
 import app.podiumpodcasts.podium.api.rss.FetchPodcastClientResult
 import app.podiumpodcasts.podium.utils.normalizeOrigin
@@ -24,7 +25,8 @@ class PodcastManager(
 
     suspend fun addPodcast(
         origin: String,
-        seedColor: Color?
+        seedColor: Color?,
+        fallbackPreview: PodcastPreviewModel? = null
     ): AddPodcastResult {
         findExisting(origin)?.let { duplicate ->
             return AddPodcastResult.Duplicate(
@@ -37,7 +39,7 @@ class PodcastManager(
         if(response !is FetchPodcastClientResult.Success)
             throw Exception(response.toString())
 
-        val podcast = response.rssChannel.toPodcast(origin, response.fileSize, null)
+        val podcast = response.rssChannel.toPodcast(origin, response.fileSize, null, fallbackPreview)
         val episodes = response.rssChannel.items.map { it.toPodcastEpisode(podcast = podcast) }
 
         return addPodcast(podcast, episodes, seedColor, false)

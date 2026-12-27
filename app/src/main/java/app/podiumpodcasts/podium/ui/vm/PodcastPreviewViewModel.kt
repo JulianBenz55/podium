@@ -73,7 +73,8 @@ class PodcastPreviewViewModel(
             try {
                 val result = podcastManager.addPodcast(
                     origin = podcastPreview.fetchUrl,
-                    seedColor = seedColor
+                    seedColor = seedColor,
+                    fallbackPreview = podcastPreview
                 )
 
                 when(result) {

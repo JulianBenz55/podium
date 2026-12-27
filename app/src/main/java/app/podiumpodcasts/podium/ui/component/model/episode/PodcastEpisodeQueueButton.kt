@@ -30,6 +30,8 @@ import app.podiumpodcasts.podium.ui.vm.MediaPlayerViewModel
 fun PodcastEpisodeQueueButton(
     bundle: PodcastEpisodeBundle
 ) {
+    if (bundle.episode.isYouTubeVideo) return
+
     val context = LocalContext.current
     val vm = viewModel<MediaPlayerViewModel>()
 

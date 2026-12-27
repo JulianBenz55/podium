@@ -1,5 +1,7 @@
 package app.podiumpodcasts.podium.ui.component.model.episode
 
+import android.content.Intent
+import android.net.Uri
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -51,7 +53,10 @@ fun PodcastEpisodePlayButton(
 
     val isCurrentlyEpisode = vm.metadataEpisodeId == episode.id
 
-    val buttonState = when(isCurrentlyEpisode && vm.isPlaying) {
+    val isYouTubeVideo = episode.isYouTubeVideo
+    val buttonState = if (isYouTubeVideo) {
+        ButtonState.NOT_PLAYING
+    } else when(isCurrentlyEpisode && vm.isPlaying) {
         true -> ButtonState.PLAYING
         false -> when(playState!!.played) {
             true -> ButtonState.PLAYED
@@ -60,14 +65,18 @@ fun PodcastEpisodePlayButton(
     }
 
     StateDisplayingToggleButton(
-        state = when(buttonState) {
-            ButtonState.PLAYED -> 1f
-            else -> playState!!.state / episode.duration.toFloat()
+        state = when {
+            isYouTubeVideo -> 0f
+            buttonState == ButtonState.PLAYED -> 1f
+            episode.duration > 0 -> playState!!.state / episode.duration.toFloat()
+            else -> 0f
         },
         minimumState = 0.03f,
-        checked = isCurrentlyEpisode,
+        checked = !isYouTubeVideo && isCurrentlyEpisode,
         onCheckedChange = {
-            if(!isCurrentlyEpisode) {
+            if (isYouTubeVideo) {
+                context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(episode.link)))
+            } else if(!isCurrentlyEpisode) {
                 vm.play(context, bundle)
             } else if(vm.isPlaying) {
                 vm.pause()
@@ -78,7 +87,7 @@ fun PodcastEpisodePlayButton(
             }
         },
         modifier = modifier,
-        enabled = enabled,
+        enabled = enabled && if (isYouTubeVideo) episode.link.isNotBlank() else episode.audioUrl.isNotBlank(),
         colors = colors,
         elevation = elevation,
         border = border,
@@ -92,8 +101,9 @@ fun PodcastEpisodePlayButton(
                     ButtonState.PLAYED -> Icons.Rounded.PlayCircleOutline
                     ButtonState.NOT_PLAYING -> Icons.Rounded.PlayArrow
                 },
-                label = when(state) {
-                    ButtonState.PLAYED -> stringResource(R.string.common_state_played)
+                label = when {
+                    isYouTubeVideo -> stringResource(R.string.common_action_open_on_youtube)
+                    state == ButtonState.PLAYED -> stringResource(R.string.common_state_played)
                     else -> formatEpisodePlayTime(
                         context = context,
                         duration = episode.duration,

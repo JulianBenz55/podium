@@ -67,6 +67,10 @@ data class PodcastEpisodeModel(
     @ColumnInfo("new")
     val new: Boolean = false
 ) {
+    /** YouTube Atom feeds contain video links, not podcast audio enclosures. */
+    val isYouTubeVideo: Boolean
+        get() = origin.contains("youtube.com/feeds/videos.xml")
+
     fun createMediaItem(
         context: Context,
         playState: PodcastEpisodePlayStateModel? = null
@@ -74,7 +78,8 @@ data class PodcastEpisodeModel(
         val downloadFile = craftDownloadFile(context)
         val isDownload = downloadFile.exists()
 
-        return MediaItem.Builder()
+        val hasPlayableAudio = !isYouTubeVideo && audioUrl.isNotBlank()
+        val builder = MediaItem.Builder()
             .setMediaId("episode:$id")
             .setMediaMetadata(
                 MediaMetadata.Builder()
@@ -95,7 +100,6 @@ data class PodcastEpisodeModel(
                                 MediaMetadataExtra.RESUME_AT.name,
                                 playState.state * 1000L
                             )
-
                             putLong(
                                 MediaDescriptionCompat.EXTRA_DOWNLOAD_STATUS, when(isDownload) {
                                     true -> MediaDescriptionCompat.STATUS_DOWNLOADED
@@ -106,15 +110,14 @@ data class PodcastEpisodeModel(
                     )
                     .setMediaType(MediaMetadata.MEDIA_TYPE_PODCAST_EPISODE)
                     .setIsBrowsable(false)
-                    .setIsPlayable(true)
+                    .setIsPlayable(hasPlayableAudio)
                     .build()
             )
-            .setUri(
-                when(downloadFile.exists()) {
-                    true -> Uri.fromFile(downloadFile)
-                    false -> Uri.parse(audioUrl)
-                }
-            ).build()
+
+        if (hasPlayableAudio) {
+            builder.setUri(if (isDownload) Uri.fromFile(downloadFile) else Uri.parse(audioUrl))
+        }
+        return builder.build()
     }
 
     fun craftDownloadFile(

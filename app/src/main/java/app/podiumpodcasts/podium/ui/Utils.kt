@@ -102,6 +102,8 @@ fun formatEpisodePlayTime(
     duration: Int,
     state: Int = 0
 ): String {
+    if (duration <= 0) return context.getString(R.string.common_unknown_duration)
+
     val totalMin = (duration - state) / 60
 
     val hours = totalMin / 60

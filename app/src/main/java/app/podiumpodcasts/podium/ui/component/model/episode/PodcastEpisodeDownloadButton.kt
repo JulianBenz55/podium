@@ -51,6 +51,8 @@ fun PodcastEpisodeDownloadButton(
     icon: Boolean,
     bundle: PodcastEpisodeBundle
 ) {
+    if (bundle.episode.isYouTubeVideo) return
+
     val scope = rememberCoroutineScope()
 
     val context = LocalContext.current
