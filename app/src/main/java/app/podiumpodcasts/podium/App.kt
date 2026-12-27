@@ -7,8 +7,6 @@ import app.podiumpodcasts.podium.background.worker.PeriodicPodcastUpdateWorker
 import app.podiumpodcasts.podium.background.worker.sync.PartialSynchronizationWorker
 import coil3.ImageLoader
 import coil3.SingletonImageLoader
-import coil3.request.crossfade
-import coil3.util.DebugLogger
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -42,10 +40,6 @@ class App : Application(), SingletonImageLoader.Factory {
 
     override fun newImageLoader(context: Context): ImageLoader {
         return ImageLoader.Builder(context)
-            .apply {
-                if (BuildConfig.DEBUG) logger(DebugLogger())
-            }
-            .crossfade(true)
             .build()
     }
 }

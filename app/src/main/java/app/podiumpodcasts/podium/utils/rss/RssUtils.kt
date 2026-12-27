@@ -14,14 +14,21 @@ fun RssChannel.toPodcast(
     oldPodcast: PodcastModel?,
     fallbackPreview: PodcastPreviewModel? = null
 ): PodcastModel {
+    val isYouTubeFeed = origin.contains("youtube.com/feeds/videos.xml")
     return PodcastModel(
         origin = origin,
-        link = link?.takeIf { it.isNotBlank() } ?: fallbackPreview?.link.orEmpty(),
-        title = title?.takeIf { it.isNotBlank() } ?: fallbackPreview?.title.orEmpty(),
-        description = description?.takeIf { it.isNotBlank() } ?: fallbackPreview?.description.orEmpty(),
-        author = itunesChannelData?.author?.takeIf { it.isNotBlank() }
+        link = if (isYouTubeFeed) fallbackPreview?.link?.takeIf { it.isNotBlank() }
+            ?: link.orEmpty() else link?.takeIf { it.isNotBlank() } ?: fallbackPreview?.link.orEmpty(),
+        title = if (isYouTubeFeed) fallbackPreview?.title?.takeIf { it.isNotBlank() }
+            ?: title.orEmpty() else title?.takeIf { it.isNotBlank() } ?: fallbackPreview?.title.orEmpty(),
+        description = if (isYouTubeFeed) fallbackPreview?.description?.takeIf { it.isNotBlank() }
+            ?: description.orEmpty() else description?.takeIf { it.isNotBlank() }
+            ?: fallbackPreview?.description.orEmpty(),
+        author = if (isYouTubeFeed) fallbackPreview?.author?.takeIf { it.isNotBlank() }
+            ?: itunesChannelData?.author.orEmpty() else itunesChannelData?.author?.takeIf { it.isNotBlank() }
             ?: fallbackPreview?.author.orEmpty(),
-        imageUrl = image?.url?.takeIf { it.isNotBlank() }
+        imageUrl = if (isYouTubeFeed) fallbackPreview?.imageUrl?.takeIf { it.isNotBlank() }
+            ?: image?.url.orEmpty() else image?.url?.takeIf { it.isNotBlank() }
             ?: fallbackPreview?.imageUrl.orEmpty(),
         imageSeedColor = oldPodcast?.imageSeedColor ?: 0,
         languageCode = fallbackPreview?.languageCode ?: "unknown",

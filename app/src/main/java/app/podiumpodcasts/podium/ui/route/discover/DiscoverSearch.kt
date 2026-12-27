@@ -141,7 +141,7 @@ private fun BoxScope.SearchContent(
         if (vm.source.value == PodcastSearchSource.YOUTUBE) {
             Text(
                 modifier = Modifier.padding(start = 20.dp, end = 20.dp, bottom = 8.dp),
-                text = "YouTube-Kanäle finden und zur Bibliothek hinzufügen. Wiedergabe wird noch nicht unterstützt.",
+                text = "YouTube-Kanäle finden und hinzufügen. Folgen öffnen sich in YouTube; Podium spielt sie nicht als Audio ab.",
                 style = androidx.compose.material3.MaterialTheme.typography.bodySmall,
                 color = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant
             )

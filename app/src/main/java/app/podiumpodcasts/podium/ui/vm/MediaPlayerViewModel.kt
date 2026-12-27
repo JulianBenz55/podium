@@ -205,18 +205,35 @@ class MediaPlayerViewModel : ViewModel() {
     fun getProgressState(): MutableState<Float> {
         val progressState = remember { mutableFloatStateOf(0f) }
 
-        LaunchedEffect(lastProgressUpdate) {
-            while(true) {
-                val difference = System.currentTimeMillis() - lastProgressUpdate
-                val realCurrentPosition = if(isPlaying) {
-                    currentPosition + (difference * speed)
+        LaunchedEffect(
+            lastProgressUpdate,
+            isPlaying,
+            isPlayerVisible,
+            currentPosition,
+            currentDuration,
+            speed
+        ) {
+            fun updateProgress() {
+                val elapsed = if (isPlaying) {
+                    (System.currentTimeMillis() - lastProgressUpdate).coerceAtLeast(0L)
                 } else {
-                    currentPosition
+                    0L
                 }
+                val estimatedPosition = currentPosition + (elapsed * speed).toLong()
+                progressState.floatValue = (
+                    estimatedPosition.toFloat() / currentDuration.coerceAtLeast(1L)
+                ).coerceIn(0f, 1f)
+            }
 
-                progressState.value = realCurrentPosition.toFloat() / currentDuration
+            updateProgress()
 
-                delay(100)
+            // The floating player exists in the root scaffold even while hidden.
+            // Do not keep a 10 Hz coroutine alive when playback is paused or idle.
+            if (!isPlaying || !isPlayerVisible) return@LaunchedEffect
+
+            while (true) {
+                delay(250)
+                updateProgress()
             }
         }
 

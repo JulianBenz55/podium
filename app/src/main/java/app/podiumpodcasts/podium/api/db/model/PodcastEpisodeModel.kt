@@ -69,8 +69,7 @@ data class PodcastEpisodeModel(
 ) {
     /** YouTube Atom feeds contain video links, not podcast audio enclosures. */
     val isYouTubeVideo: Boolean
-        get() = origin.contains("youtube.com/feeds/videos.xml") &&
-            link.contains("youtube.com/watch")
+        get() = origin.contains("youtube.com/feeds/videos.xml")
 
     fun createMediaItem(
         context: Context,

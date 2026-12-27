@@ -375,7 +375,7 @@ fun PodcastEpisodeDetailView(
                                         onClick = {
                                             uriHandler.openUri(episode.audioUrl)
                                         }
-                                    ),
+                                    ) else null,
                                     DetailsListItemModel(
                                         icon = Icons.AutoMirrored.Rounded.Label,
                                         label = R.string.common_guid,

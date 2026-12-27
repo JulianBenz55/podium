@@ -87,7 +87,7 @@ fun PodcastEpisodePlayButton(
             }
         },
         modifier = modifier,
-        enabled = enabled,
+        enabled = enabled && if (isYouTubeVideo) episode.link.isNotBlank() else episode.audioUrl.isNotBlank(),
         colors = colors,
         elevation = elevation,
         border = border,
